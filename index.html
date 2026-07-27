@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тайный Санта — мои желания</title>
+    <style>
+        /* ----- Базовые сбросы и переменные ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        /* ----- ТЕМЫ (переключаются через класс на body) ----- */
+        /* Светлая (по умолчанию) */
+        body.theme-light {
+            --bg: #f9f7f4;
+            --card-bg: #ffffff;
+            --text: #1e1e1e;
+            --accent: #2b7a62;
+            --button-bg: #2b7a62;
+            --button-text: #fff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --border: #e0dcd7;
+        }
+        /* Тёмная */
+        body.theme-dark {
+            --bg: #1e1e1e;
+            --card-bg: #2d2d2d;
+            --text: #f0f0f0;
+            --accent: #bb86fc;
+            --button-bg: #bb86fc;
+            --button-text: #1e1e1e;
+            --shadow: 0 4px 12px rgba(0,0,0,0.4);
+            --border: #3d3d3d;
+        }
+        /* Лесная */
+        body.theme-forest {
+            --bg: #1a2f1a;
+            --card-bg: #2a4a2a;
+            --text: #e8f0d5;
+            --accent: #7cb342;
+            --button-bg: #7cb342;
+            --button-text: #1a2f1a;
+            --shadow: 0 4px 12px rgba(0,0,0,0.5);
+            --border: #3d5a3d;
+        }
+        /* Рождественская */
+        body.theme-xmas {
+            --bg: #0a2f1f;
+            --card-bg: #1a4a2a;
+            --text: #f0e6c5;
+            --accent: #d42b2b;
+            --button-bg: #d42b2b;
+            --button-text: #fff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.5);
+            --border: #4a2a2a;
+        }
+        /* Элегантная */
+        body.theme-elegant {
+            --bg: #f5efe9;
+            --card-bg: #ffffff;
+            --text: #3b2e2a;
+            --accent: #b76e5a;
+            --button-bg: #b76e5a;
+            --button-text: #fff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --border: #dacbc4;
+        }
+        /* Неон */
+        body.theme-neon {
+            --bg: #0b0b1a;
+            --card-bg: #1a1a2e;
+            --text: #d0d0ff;
+            --accent: #00f0ff;
+            --button-bg: #00f0ff;
+            --button-text: #0b0b1a;
+            --shadow: 0 0 20px rgba(0,240,255,0.3);
+            --border: #2a2a4a;
+        }
+
+        /* ----- Общие стили ----- */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0 20px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+        }
+        .currency-converter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card-bg);
+            padding: 6px 14px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .currency-converter select {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-weight: 600;
+            padding: 4px 0;
+            outline: none;
+            cursor: pointer;
+        }
+        .currency-converter select option {
+            background: var(--card-bg);
+            color: var(--text);
+        }
+        #cartBtn {
+            background: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+        #cartBtn:hover {
+            transform: scale(1.03);
+        }
+        #cartBtn span {
+            font-weight: 700;
+        }
+
+        /* ----- Сетка подарков ----- */
+        .gift-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 25px;
+            margin-top: 10px;
+        }
+        .gift-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .gift-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .gift-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            cursor: pointer;
+            display: block;
+            border-bottom: 1px solid var(--border);
+        }
+        .gift-card .info {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .gift-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        .gift-card .price {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+        .gift-card .add-btn {
+            background: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            border-radius: 30px;
+            padding: 10px 0;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: opacity 0.2s;
+        }
+        .gift-card .add-btn:hover {
+            opacity: 0.85;
+        }
+
+        /* ----- Модальные окна ----- */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            color: var(--text);
+            max-width: 500px;
+            width: 90%;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-content .close {
+            position: absolute;
+            top: 12px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text);
+            opacity: 0.6;
+            transition: 0.2s;
+            line-height: 1;
+        }
+        .modal-content .close:hover {
+            opacity: 1;
+        }
+        .modal-content img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 16px;
+            margin: 10px 0;
+        }
+        .modal-content h2 {
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        .modal-content .desc {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+        .modal-content .modal-price {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--accent);
+        }
+        .modal-content .link-btn {
+            display: inline-block;
+            background: var(--button-bg);
+            color: var(--button-text);
+            padding: 10px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 10px 0 15px;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+        .modal-content .link-btn:hover {
+            opacity: 0.85;
+        }
+        .modal-content .add-cart-modal {
+            background: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        /* Корзина внутри модалки */
+        .cart-content {
+            max-width: 600px;
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 10px;
+        }
+        .cart-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .cart-item .item-info {
+            flex: 1;
+        }
+        .cart-item .item-info h4 {
+            font-size: 0.95rem;
+        }
+        .cart-item .item-price {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .cart-item .remove-btn {
+            background: none;
+            border: none;
+            color: #d42b2b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .cart-total {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 20px 0;
+            text-align: right;
+            border-top: 2px solid var(--border);
+            padding-top: 15px;
+        }
+        .theme-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        .theme-selector button {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 2px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .theme-selector button:hover {
+            background: var(--accent);
+            color: var(--button-text);
+            border-color: var(--accent);
+        }
+        #clearCart {
+            background: #d42b2b;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 20px 0;
+            color: var(--text);
+            opacity: 0.7;
+        }
+
+        /* Адаптив */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .header-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .currency-converter {
+                justify-content: center;
+            }
+            .gift-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 400px) {
+            .gift-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="theme-light"> <!-- по умолчанию светлая -->
+
+<header>
+    <h1>🎄 Тайный Санта</h1>
+    <div class="header-controls">
+        <div class="currency-converter">
+            <label for="currencySelect">Валюта:</label>
+            <select id="currencySelect">
+                <option value="RUB">₽ RUB</option>
+                <option value="KZT">₸ KZT</option>
+                <option value="USD">$ USD</option>
+                <option value="EUR">€ EUR</option>
+            </select>
+            <span id="rateInfo">1 RUB = 1</span>
+        </div>
+        <button id="cartBtn">🛒 Корзина (<span id="cartCount">0</span>)</button>
+    </div>
+</header>
+
+<main>
+    <div class="gift-grid" id="giftGrid"></div>
+</main>
+
+<!-- Модалка описания подарка -->
+<div id="giftModal" class="modal">
+    <div class="modal-content">
+        <span class="close" id="modalClose">&times;</span>
+        <h2 id="modalTitle">Название</h2>
+        <img id="modalImage" src="" alt="">
+        <p class="desc" id="modalDesc">Описание</p>
+        <p class="modal-price" id="modalPrice">Цена</p>
+        <a href="#" id="modalLink" class="link-btn" target="_blank">Где купить →</a>
+        <button class="add-cart-modal" id="modalAddCart">Добавить в корзину</button>
+    </div>
+</div>
+
+<!-- Модалка корзины -->
+<div id="cartModal" class="modal">
+    <div class="modal-content cart-content">
+        <span class="close" id="cartModalClose">&times;</span>
+        <h2>🛒 Ваша корзина</h2>
+        <div id="cartItems"></div>
+        <div id="cartTotal" class="cart-total"></div>
+        <div class="theme-selector">
+            <span>Оформление:</span>
+            <button data-theme="light">Светлое</button>
+            <button data-theme="dark">Тёмное</button>
+            <button data-theme="forest">Лесное</button>
+            <button data-theme="xmas">Рождественское</button>
+            <button data-theme="elegant">Элегантное</button>
+            <button data-theme="neon">Неон</button>
+        </div>
+        <button id="clearCart">Очистить корзину</button>
+    </div>
+</div>
+
+<script>
+    // -------------------- ДАННЫЕ ПОДАРКОВ (замените на свои) --------------------
+    const gifts = [
+        {
+            id: 1,
+            title: 'Наушники Sony WH-1000XM5',
+            image: 'https://via.placeholder.com/400x300/2b7a62/ffffff?text=Sony+WH-1000XM5',
+            description: 'Беспроводные наушники с активным шумоподавлением, до 30 часов работы, премиальное качество звука.',
+            priceRUB: 35000,
+            link: 'https://www.ozon.ru/product/naushniki-sony-wh-1000xm5-1445417914/'
+        },
+        {
+            id: 2,
+            title: 'Умные часы Apple Watch Series 9',
+            image: 'https://via.placeholder.com/400x300/d42b2b/ffffff?text=Apple+Watch+S9',
+            description: 'Стекло Ion-X, Always‑On дисплей, измерение ЭКГ, кислород в крови, фитнес‑трекер.',
+            priceRUB: 45000,
+            link: 'https://www.apple.com/ru/watch/'
+        },
+        {
+            id: 3,
+            title: 'Парфюм Creed Aventus',
+            image: 'https://via.placeholder.com/400x300/7cb342/ffffff?text=Creed+Aventus',
+            description: 'Классический аромат с нотами бергамота, ананаса, дуба и мускуса. Стойкость более 8 часов.',
+            priceRUB: 28000,
+            link: 'https://www.creedparfums.ru/'
+        },
+        {
+            id: 4,
+            title: 'Кофеварка De'Longhi Dedica EC685',
+            image: 'https://via.placeholder.com/400x300/b76e5a/ffffff?text=Delonghi+Dedica',
+            description: 'Компактная рожковая кофеварка, 15 бар, термоблок, быстрый нагрев, съёмный резервуар.',
+            priceRUB: 22000,
+            link: 'https://www.delonghi.com/ru-ru/products/coffee/espresso-machines/ec685'
+        },
+        {
+            id: 5,
+            title: 'Книга "Гарри Поттер. Иллюстрированное издание"',
+            image: 'https://via.placeholder.com/400x300/bb86fc/ffffff?text=Harry+Potter',
+            description: 'Подарочное издание с иллюстрациями Джима Кея, полный текст первого романа, твёрдый переплёт.',
+            priceRUB: 4200,
+            link: 'https://www.labirint.ru/books/123456/'
+        }
+    ];
+
+    // -------------------- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ --------------------
+    let currentCurrency = 'RUB';
+    let rates = { RUB: 1 };          // курсы относительно рубля
+    let currentGiftId = null;        // для модалки
+
+    // DOM-элементы
+    const giftGrid = document.getElementById('giftGrid');
+    const currencySelect = document.getElementById('currencySelect');
+    const rateInfo = document.getElementById('rateInfo');
+    const cartBtn = document.getElementById('cartBtn');
+    const cartCount = document.getElementById('cartCount');
+    const cartModal = document.getElementById('cartModal');
+    const cartItems = document.getElementById('cartItems');
+    const cartTotal = document.getElementById('cartTotal');
+    const clearCartBtn = document.getElementById('clearCart');
+    const giftModal = document.getElementById('giftModal');
+    const modalClose = document.getElementById('modalClose');
+    const cartModalClose = document.getElementById('cartModalClose');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalImage = document.getElementById('modalImage');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalLink = document.getElementById('modalLink');
+    const modalAddCart = document.getElementById('modalAddCart');
+
+    // -------------------- ЗАГРУЗКА КУРСОВ ВАЛЮТ --------------------
+    async function fetchRates() {
+        try {
+            const resp = await fetch('https://api.exchangerate-api.com/v4/latest/RUB');
+            const data = await resp.json();
+            rates = data.rates; // например { RUB: 1, USD: 0.011, EUR: 0.0098, KZT: 5.2 ... }
+            updateAllPrices();
+            updateRateInfo();
+        } catch (e) {
+            console.warn('Не удалось загрузить курсы, используем фиксированные');
+            // запасные курсы (примерные)
+            rates = { RUB: 1, USD: 0.011, EUR: 0.0098, KZT: 5.2 };
+            updateAllPrices();
+            updateRateInfo();
+        }
+    }
+
+    // -------------------- КОНВЕРТАЦИЯ ЦЕН --------------------
+    function convertPrice(priceRUB, targetCurrency) {
+        if (!rates[targetCurrency]) return priceRUB;
+        // Цена в рублях / курс к рублю = цена в целевой валюте
+        return priceRUB / rates[targetCurrency];
+    }
+
+    function formatPrice(priceRUB) {
+        const val = convertPrice(priceRUB, currentCurrency);
+        const symbol = currentCurrency === 'RUB' ? '₽' :
+                       currentCurrency === 'USD' ? '$' :
+                       currentCurrency === 'EUR' ? '€' :
+                       currentCurrency === 'KZT' ? '₸' : '';
+        // Округляем до целых для тенге, иначе до 2 знаков
+        if (currentCurrency === 'KZT') {
+            return Math.round(val) + ' ' + symbol;
+        }
+        return val.toFixed(2) + ' ' + symbol;
+    }
+
+    function updateRateInfo() {
+        const rate = rates[currentCurrency] ? (1 / rates[currentCurrency]) : 1;
+        rateInfo.textContent = `1 RUB = ${rate.toFixed(4)} ${currentCurrency}`;
+    }
+
+    // -------------------- ОТРИСОВКА ПОДАРКОВ --------------------
+    function renderGifts() {
+        giftGrid.innerHTML = gifts.map(g => `
+            <div class="gift-card" data-id="${g.id}">
+                <img src="${g.image}" alt="${g.title}" class="gift-img" data-id="${g.id}">
+                <div class="info">
+                    <h3>${g.title}</h3>
+                    <div class="price">${formatPrice(g.priceRUB)}</div>
+                    <button class="add-btn" data-id="${g.id}">В корзину</button>
+                </div>
+            </div>
+        `).join('');
+
+        // Вешаем события на картинки (открыть модалку)
+        document.querySelectorAll('.gift-img').forEach(img => {
+            img.addEventListener('click', (e) => {
+                const id = parseInt(e.target.dataset.id);
+                openGiftModal(id);
+            });
+        });
+        // Кнопки "В корзину"
+        document.querySelectorAll('.add-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(e.target.dataset.id);
+                addToCart(id);
+            });
+        });
+    }
+
+    // -------------------- МОДАЛКА ПОДАРКА --------------------
+    function openGiftModal(id) {
+        const gift = gifts.find(g => g.id === id);
+        if (!gift) return;
+        currentGiftId = id;
+        modalTitle.textContent = gift.title;
+        modalImage.src = gift.image;
+        modalDesc.textContent = gift.description;
+        modalPrice.textContent = formatPrice(gift.priceRUB);
+        modalLink.href = gift.link;
+        giftModal.classList.add('open');
+    }
+
+    function closeGiftModal() {
+        giftModal.classList.remove('open');
+    }
+
+    modalClose.addEventListener('click', closeGiftModal);
+    giftModal.addEventListener('click', (e) => {
+        if (e.target === giftModal) closeGiftModal();
+    });
+
+    // Добавить из модалки в корзину
+    modalAddCart.addEventListener('click', () => {
+        if (currentGiftId) {
+            addToCart(currentGiftId);
+            closeGiftModal();
+        }
+    });
+
+    // -------------------- КОРЗИНА (localStorage) --------------------
+    function getCart() {
+        try {
+            return JSON.parse(localStorage.getItem('santaCart')) || [];
+        } catch { return []; }
+    }
+
+    function saveCart(cart) {
+        localStorage.setItem('santaCart', JSON.stringify(cart));
+        updateCartBadge();
+    }
+
+    function addToCart(id) {
+        let cart = getCart();
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ id, qty: 1 });
+        }
+        saveCart(cart);
+        // Анимация (можно просто обновить бейдж)
+    }
+
+    function removeFromCart(id) {
+        let cart = getCart();
+        const idx = cart.findIndex(item => item.id === id);
+        if (idx !== -1) {
+            if (cart[idx].qty > 1) {
+                cart[idx].qty -= 1;
+            } else {
+                cart.splice(idx, 1);
+            }
+            saveCart(cart);
+            renderCart(); // обновить отображение корзины, если открыта
+        }
+    }
+
+    function clearCart() {
+        saveCart([]);
+        renderCart();
+    }
+
+    function updateCartBadge() {
+        const cart = getCart();
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        cartCount.textContent = count;
+    }
+
+    // -------------------- ОТОБРАЖЕНИЕ КОРЗИНЫ В МОДАЛКЕ --------------------
+    function renderCart() {
+        const cart = getCart();
+        if (cart.length === 0) {
+            cartItems.innerHTML = '<div class="empty-cart">Корзина пуста. Добавьте подарки!</div>';
+            cartTotal.textContent = '';
+            return;
+        }
+        let html = '';
+        let totalRUB = 0;
+        cart.forEach(item => {
+            const gift = gifts.find(g => g.id === item.id);
+            if (!gift) return;
+            totalRUB += gift.priceRUB * item.qty;
+            html += `
+                <div class="cart-item">
+                    <img src="${gift.image}" alt="${gift.title}">
+                    <div class="item-info">
+                        <h4>${gift.title}</h4>
+                        <span>×${item.qty}</span>
+                    </div>
+                    <div class="item-price">${formatPrice(gift.priceRUB * item.qty)}</div>
+                    <button class="remove-btn" data-id="${item.id}">✕</button>
+                </div>
+            `;
+        });
+        cartItems.innerHTML = html;
+        // Общая сумма
+        cartTotal.textContent = 'Итого: ' + formatPrice(totalRUB);
+
+        // События на кнопки удаления
+        document.querySelectorAll('.cart-item .remove-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(e.target.dataset.id);
+                removeFromCart(id);
+            });
+        });
+    }
+
+    // Открыть/закрыть модалку корзины
+    function openCartModal() {
+        renderCart();
+        cartModal.classList.add('open');
+    }
+
+    function closeCartModal() {
+        cartModal.classList.remove('open');
+    }
+
+    cartBtn.addEventListener('click', openCartModal);
+    cartModalClose.addEventListener('click', closeCartModal);
+    cartModal.addEventListener('click', (e) => {
+        if (e.target === cartModal) closeCartModal();
+    });
+    clearCartBtn.addEventListener('click', () => {
+        if (confirm('Очистить корзину?')) {
+            clearCart();
+        }
+    });
+
+    // -------------------- ОБНОВЛЕНИЕ ВСЕХ ЦЕН ПРИ СМЕНЕ ВАЛЮТЫ --------------------
+    function updateAllPrices() {
+        renderGifts(); // перерисовываем все карточки с новыми ценами
+        // Если корзина открыта, обновить и её
+        if (cartModal.classList.contains('open')) {
+            renderCart();
+        }
+        // Обновить модалку, если открыта
+        if (giftModal.classList.contains('open') && currentGiftId) {
+            const gift = gifts.find(g => g.id === currentGiftId);
+            if (gift) {
+                modalPrice.textContent = formatPrice(gift.priceRUB);
+            }
+        }
+        updateRateInfo();
+    }
+
+    currencySelect.addEventListener('change', (e) => {
+        currentCurrency = e.target.value;
+        updateAllPrices();
+        localStorage.setItem('santaCurrency', currentCurrency);
+    });
+
+    // -------------------- ТЕМЫ ОФОРМЛЕНИЯ --------------------
+    function setTheme(theme) {
+        document.body.className = 'theme-' + theme;
+        localStorage.setItem('santaTheme', theme);
+    }
+
+    // Обработчики кнопок тем (в корзине)
+    document.querySelectorAll('.theme-selector button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const theme = btn.dataset.theme;
+            setTheme(theme);
+        });
+    });
+
+    // Восстановление сохранённой темы и валюты
+    function loadSettings() {
+        const savedTheme = localStorage.getItem('santaTheme');
+        if (savedTheme) {
+            document.body.className = 'theme-' + savedTheme;
+        } else {
+            document.body.className = 'theme-light';
+        }
+        const savedCurrency = localStorage.getItem('santaCurrency');
+        if (savedCurrency) {
+            currentCurrency = savedCurrency;
+            currencySelect.value = savedCurrency;
+        } else {
+            currentCurrency = 'RUB';
+            currencySelect.value = 'RUB';
+        }
+        updateAllPrices();
+    }
+
+    // -------------------- ИНИЦИАЛИЗАЦИЯ --------------------
+    async function init() {
+        await fetchRates(); // ждём курсы
+        loadSettings();
+        renderGifts();
+        updateCartBadge();
+        // Если корзина была открыта, обновляем
+    }
+
+    init();
+</script>
+
+</body>
+</html>
